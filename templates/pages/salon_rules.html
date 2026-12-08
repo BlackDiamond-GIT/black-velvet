@@ -34,7 +34,7 @@
     <h2>{% trans "Platba" %}</h2>
     <p>{% trans "Platbu uhradíte po skončení masáže hotově nebo kartou dle aktuálních možností salonu. Aktuální ceník najdete na stránce" %} <a href="{% url 'pages:prices' %}" class="footer-link">{% trans "Ceník" %}</a>.</p>
 
-    <p>{% trans "Máte dotaz k pravidlům? Kontaktujte nás na" %} <a href="tel:{{ SITE_PHONE|cut:' ' }}" class="footer-link">{{ SITE_PHONE }}</a> {% trans "nebo" %} <a href="mailto:{{ SITE_EMAIL }}" class="footer-link">{{ SITE_EMAIL }}</a>.</p>
+    <p>{% trans "Máte dotaz k pravidlům? Kontaktujte nás na" %} {% for p in SITE_PHONES %}<a href="{{ p.tel_href }}" class="footer-link">{{ p.label }} {{ p.display }}</a>{% if not forloop.last %} {% trans "nebo" %} {% endif %}{% endfor %} {% trans "nebo" %} <a href="mailto:{{ SITE_EMAIL }}" class="footer-link">{{ SITE_EMAIL }}</a>.</p>
   </div>
 </div>
 {% endblock %}

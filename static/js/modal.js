@@ -63,7 +63,8 @@
     var duration = escapeHtml(card.dataset.serviceDuration || '');
     var url = card.dataset.serviceUrl || '#';
     var image = card.dataset.serviceImage || '';
-    var reserveUrl = card.dataset.reserveUrl || url;
+    var urlOpletalova = card.dataset.reserveUrlOpletalova || card.dataset.reserveUrl || url;
+    var urlSoukenicka = card.dataset.reserveUrlSoukenicka || card.dataset.reserveUrl || url;
 
     var imageHtml = image
       ? '<img class="modal__image" src="' + image + '" alt="' + name + '">'
@@ -76,25 +77,25 @@
         '<div class="modal__meta-item"><span>Cena</span><strong>' + price + '</strong></div>' +
         '<div class="modal__meta-item"><span>Délka</span><strong>' + duration + '</strong></div>' +
       '</div>' +
-      '<div class="modal__actions">' +
-        '<a href="' + reserveUrl + '" class="btn btn--primary">Rezervovat</a>' +
-        '<a href="' + url + '" class="btn btn--outline">Detail</a>' +
+      '<p class="wa-chooser__title" style="margin:16px 0 4px;padding:0;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,233,224,.4);">Vyberte studio</p>' +
+      '<div class="modal__actions" style="flex-direction:column;gap:8px;">' +
+        '<a href="' + urlOpletalova + '" class="btn btn--primary" style="display:flex;justify-content:space-between;">Opletalova</a>' +
+        '<a href="' + urlSoukenicka + '" class="btn btn--outline" style="display:flex;justify-content:space-between;">Soukenická</a>' +
+        '<a href="' + url + '" class="btn btn--outline" style="font-size:12px;opacity:.6;">Detail masáže</a>' +
       '</div>';
   }
 
   function buildContactModal(trigger) {
     var name = escapeHtml(trigger.dataset.siteName || '');
     var address = escapeHtml(trigger.dataset.siteAddress || '');
-    var phone = escapeHtml(trigger.dataset.sitePhone || '');
     var email = escapeHtml(trigger.dataset.siteEmail || '');
     var mapsUrl = 'https://maps.google.com/?q=' + encodeURIComponent(trigger.dataset.siteAddress || '');
 
     return '<h2 class="modal__title" id="modal-title">' + name + '</h2>' +
       '<div class="modal__contact-row"><span>Adresa</span><p>' + address + '</p></div>' +
-      '<div class="modal__contact-row"><span>Telefon</span><a href="tel:' + phone.replace(/\s/g, '') + '">' + phone + '</a></div>' +
       '<div class="modal__contact-row"><span>E-mail</span><a href="mailto:' + email + '">' + email + '</a></div>' +
       '<div class="modal__hours">' +
-        '<span style="display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,233,224,.35);margin-bottom:12px;">Otevírací doba</span>' +
+        '<span style="display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,233,224,.35);margin-bottom:12px;">Otevírácí doba</span>' +
         '<div class="modal__hours-grid">' +
           '<span style="color:rgba(240,233,224,.45);">Denně</span><span>9:00 — 5:00 ráno</span>' +
         '</div>' +

@@ -1,5 +1,5 @@
 {% load i18n booking_tags %}
-{% whatsapp_url placement="mobile_bottom_rezervovat" as wa_bottom_url %}
+{% whatsapp_chooser_urls placement="mobile_bottom_rezervovat" as wa_bottom_chooser %}
 <nav class="mobile-bottom-nav" aria-label="{% trans 'Mobilní navigace' %}">
   <a href="{% url 'services:list' %}"
      class="mobile-bottom-nav__link{% if request.resolver_match.namespace == 'services' %} is-active{% endif %}">
@@ -9,9 +9,21 @@
      class="mobile-bottom-nav__link{% if request.resolver_match.namespace == 'pages' and request.resolver_match.url_name == 'prices' %} is-active{% endif %}">
     <span class="mobile-bottom-nav__label">{% trans "Ceník" %}</span>
   </a>
-  <a href="{{ wa_bottom_url }}"
-     class="mobile-bottom-nav__link mobile-bottom-nav__link--rezerv"
-     data-track-cta="mobile_bottom_rezervovat">
-    <span class="mobile-bottom-nav__label">{% trans "Rezervovat" %}</span>
-  </a>
+  {# In mobile bottom nav (very tight), use a details chooser. #}
+  <details class="wa-chooser" data-wa-chooser-container>
+    <summary class="mobile-bottom-nav__chooser-summary" style="list-style:none;cursor:pointer;" data-track-cta="mobile_bottom_rezervovat">
+      <span class="mobile-bottom-nav__label">{% trans "Rezervovat" %}</span>
+    </summary>
+    <div class="wa-chooser__dropdown" role="menu" aria-label="{% trans 'Vyberte studio' %}" style="bottom:calc(100% + 8px);top:auto;left:auto;right:0;transform:none;">
+      <p class="wa-chooser__title">{% trans "Vyberte studio" %}</p>
+      <a href="{{ wa_bottom_chooser.opletalova_url }}" class="wa-chooser__option" role="menuitem" data-track-cta="mobile_bottom_opletalova">
+        <span class="wa-chooser__option-label">Opletalova</span>
+        <span class="wa-chooser__option-phone">{{ wa_bottom_chooser.phone_opletalova }}</span>
+      </a>
+      <a href="{{ wa_bottom_chooser.soukenicka_url }}" class="wa-chooser__option" role="menuitem" data-track-cta="mobile_bottom_soukenicka">
+        <span class="wa-chooser__option-label">Soukenická</span>
+        <span class="wa-chooser__option-phone">{{ wa_bottom_chooser.phone_soukenicka }}</span>
+      </a>
+    </div>
+  </details>
 </nav>
