@@ -7,7 +7,7 @@
         <p class="footer-tagline">{% trans "Masáž a relaxace" %}<br>{% trans "v srdci Prahy" %}</p>
         <address style="font-style:normal;font-size:13px;color:rgba(240,233,224,.38);line-height:1.8;">
           {{ SITE_ADDRESS }}<br>
-          <a href="tel:{{ SITE_PHONE|cut:' ' }}" class="footer-link">{{ SITE_PHONE }}</a><br>
+          {% for p in SITE_PHONES %}<a href="{{ p.tel_href }}" class="footer-link">{{ p.label }} {{ p.display }}</a>{% if not forloop.last %}<br>{% endif %}{% endfor %}<br>
           <a href="mailto:{{ SITE_EMAIL }}" class="footer-link">{{ SITE_EMAIL }}</a><br>
           {% trans "Otevírací doba" %}: {{ SITE_HOURS }}
         </address>
@@ -19,8 +19,7 @@
           <a href="{% url 'core:home' %}" class="footer-link">{% trans "Hlavní strana" %}</a>
           <a href="{% url 'blog:list' %}" class="footer-link">{% trans "Blog" %}</a>
           <a href="{% url 'pages:contact' %}" class="footer-link">{% trans "Kontakt" %}</a>
-          {% whatsapp_url placement="footer_rezervace" as wa_footer_url %}
-          <a href="{{ wa_footer_url }}" class="footer-link">{% trans "Rezervace" %}</a>
+          {% include "partials/wa_chooser.html" with placement="footer_rezervace" btn_label=_("Rezervace") btn_class="footer-link" %}
         </nav>
       </div>
       <div>

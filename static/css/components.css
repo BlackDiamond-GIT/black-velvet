@@ -9,7 +9,8 @@
   min-height: var(--nav-height);
   display: flex;
   align-items: center;
-  overflow: hidden;
+  /* overflow:visible — required so the studio-chooser dropdown can extend below the bar */
+  overflow: visible;
   padding: max(10px, var(--safe-top)) clamp(20px, 4vw, 60px) 10px;
   padding-left: max(clamp(20px, 4vw, 60px), var(--safe-left));
   padding-right: max(clamp(20px, 4vw, 60px), var(--safe-right));
@@ -945,4 +946,157 @@ textarea.form-input {
   .team-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
   .blog-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Studio phone display (two numbers side by side) ──────────────────────── */
+.site-phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+.site-phones__item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.site-phones__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(240,233,224,.4);
+}
+.site-phones__number {
+  font-size: 14px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.site-phones__number:hover {
+  color: var(--color-gold);
+}
+
+/* ── WA Studio chooser (details/summary pattern) ─────────────────────────── */
+.wa-chooser {
+  position: relative;
+  display: inline-block;
+}
+/* Hide the native disclosure triangle */
+.wa-chooser > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.wa-chooser > summary::-webkit-details-marker { display: none; }
+
+.wa-chooser__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  background: var(--color-surface);
+  border: 1px solid rgba(190,30,45,.25);
+  border-radius: 4px;
+  min-width: 260px;
+  padding: 8px 0;
+  box-shadow: 0 8px 32px rgba(0,0,0,.55);
+}
+.wa-chooser__title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(240,233,224,.4);
+  padding: 6px 16px 10px;
+  margin: 0;
+}
+.wa-chooser__option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background .15s;
+  gap: 16px;
+}
+.wa-chooser__option:hover,
+.wa-chooser__option:focus {
+  background: rgba(190,30,45,.12);
+  outline: none;
+}
+.wa-chooser__option-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.wa-chooser__option-phone {
+  font-size: 13px;
+  color: rgba(240,233,224,.55);
+  white-space: nowrap;
+}
+
+/* When JS is unavailable, details is a plain static block */
+@media (prefers-reduced-motion: reduce) {
+  .wa-chooser__dropdown { animation: none; }
+}
+
+/* An open chooser paints above the blocks that follow it (scroll-reveal
+   blocks carry their own stacking context). */
+.wa-chooser[open] {
+  z-index: 500;
+}
+.reveal:has(.wa-chooser[open]) {
+  position: relative;
+  z-index: 500;
+}
+
+/* Phone width: an in-page panel hangs from the trigger's left edge, so a
+   wide panel under a narrow button never runs off the left side. */
+@media (max-width: 480px) {
+  .wa-chooser__dropdown {
+    left: 0;
+    transform: none;
+  }
+}
+
+/* Mobile header: trigger is at the far right → right-align the dropdown
+   so it stays within the viewport instead of overflowing off the right edge. */
+@media (max-width: 768px) {
+  .site-nav__mobile-actions .wa-chooser__dropdown {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
+
+/* Footer choosers: open upward so the popup stays within the viewport.
+   Applies to both the social-links WA chooser and the footer nav chooser. */
+.site-footer .wa-chooser__dropdown {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* ── Phone pairs in footer / info blocks ─────────────────────────────────── */
+.phones-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.phones-pair__item {
+  display: inline;
+}
+.phones-pair__sep {
+  display: none;
+}
+@media (min-width: 480px) {
+  .phones-pair {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    align-items: baseline;
+  }
+  .phones-pair__sep {
+    display: inline;
+    color: rgba(240,233,224,.35);
+  }
 }

@@ -1,0 +1,41 @@
+{% load i18n booking_tags %}
+{# Studio chooser — rendered as a <details> so it works without JS.           #}
+{# JS in wa_chooser.js intercepts the summary click and shows the modal       #}
+{# instead, keeping the page URL clean.                                        #}
+{#                                                                              #}
+{# Required include variables:                                                  #}
+{#   placement  — booking click placement label (e.g. "hero_rezervovat")        #}
+{#   btn_label  — button label (default: "Rezervovat")                          #}
+{#   btn_class  — CSS classes for the trigger (default: "btn btn--primary")     #}
+{#   btn_data   — extra data-* attributes as literal string (optional)          #}
+{#   masseuse   — masseuse object (optional)                                    #}
+{#   service    — service object (optional)                                     #}
+{#   duration   — duration string (optional)                                    #}
+{% whatsapp_chooser_urls placement=placement masseuse=masseuse service=service duration=duration as chooser %}
+<details class="wa-chooser" data-wa-chooser-container>
+  <summary
+    class="{{ btn_class|default:'btn btn--primary' }}"
+    {{ btn_data }}
+    data-track-cta="{{ placement }}"
+    aria-label="{% trans 'Vyberte studio a rezervujte' %}"
+  >{{ btn_label|default:_('Rezervovat') }}</summary>
+  <div class="wa-chooser__dropdown" role="menu" aria-label="{% trans 'Vyberte studio' %}">
+    <p class="wa-chooser__title">
+      {% blocktrans trimmed %}Vyberte studio{% endblocktrans %}
+    </p>
+    <a href="{{ chooser.opletalova_url }}"
+       class="wa-chooser__option"
+       role="menuitem"
+       data-track-cta="{{ placement }}_opletalova">
+      <span class="wa-chooser__option-label">Opletalova</span>
+      <span class="wa-chooser__option-phone">{{ chooser.phone_opletalova }}</span>
+    </a>
+    <a href="{{ chooser.soukenicka_url }}"
+       class="wa-chooser__option"
+       role="menuitem"
+       data-track-cta="{{ placement }}_soukenicka">
+      <span class="wa-chooser__option-label">Soukenická</span>
+      <span class="wa-chooser__option-phone">{{ chooser.phone_soukenicka }}</span>
+    </a>
+  </div>
+</details>

@@ -1,16 +1,18 @@
-from html import unescape
+﻿from html import unescape
 
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import translation
 
 from django.conf import settings
+from django.conf import settings as django_settings
 
 from apps.core.models import SiteSettings
 from apps.core.seed_loader import load_bundle
 from apps.services.models import Service
 
 from apps.core.i18n import translate_url_for_language
+from apps.core.phone_scrub import foreign_phones, scrub_phones
 
 
 class DefaultLanguageRoutingTests(TestCase):
@@ -75,14 +77,26 @@ class DefaultLanguageRoutingTests(TestCase):
 class PragueRelaxPublicContentTests(TestCase):
     def setUp(self):
         self.client = Client()
+        translation.deactivate()  # guard against language-state leakage from prior test classes
 
     def test_contact_defaults_use_new_salon_details(self):
+        """Owner decision 2026-12-08: exactly two numbers, no MAIN (607 365 598)."""
         site = SiteSettings.load()
-        self.assertEqual(settings.SITE_PHONE, '+420 607 365 598')
+        # SITE_PHONE was removed — the new API exposes PHONE_OPLETALOVA / PHONE_SOUKENICKA
+        self.assertEqual(settings.PHONE_OPLETALOVA, '+420 797 669 633')
+        self.assertEqual(settings.PHONE_SOUKENICKA, '+420 778 622 334')
+        self.assertFalse(hasattr(settings, 'PHONE_MAIN'), 'PHONE_MAIN must not exist')
+        self.assertFalse(hasattr(settings, 'SITE_PHONE'), 'SITE_PHONE must not exist')
         self.assertEqual(settings.SITE_ADDRESS, 'Lužická 1416/29, 120 00 Vinohrady')
-        self.assertEqual(site.get_active_phone_display(), '+420 607 365 598')
-        self.assertEqual(site.get_active_whatsapp_number(), '420607365598')
-        self.assertEqual(site.whatsapp_url, 'https://wa.me/420607365598')
+        # get_active_phone_display returns Opletalova (rotation disabled)
+        self.assertEqual(site.get_active_phone_display(), '+420 797 669 633')
+        self.assertEqual(site.get_active_whatsapp_number(), '420797669633')
+        # Both phones accessible via get_all_phones()
+        phones = site.get_all_phones()
+        self.assertEqual(len(phones), 2)
+        self.assertEqual(phones[0]['label'], 'Opletalova')
+        self.assertEqual(phones[1]['label'], 'Soukenická')  # Soukenická
+        self.assertNotIn('607', str(phones))
 
     def test_home_uses_requested_seo_and_legal_notice(self):
         response = self.client.get('/')
@@ -278,3 +292,191 @@ class PublicRoutingAndSeoTests(TestCase):
             'lymfaticka-masaz',
         ):
             self.assertNotIn(retired_slug, sitemap_xml)
+
+
+class PhoneNumberGuardTests(TestCase):
+    """Guard tests (owner decision 2026-12-08): public pages must contain
+    both studio numbers and no forbidden number (607 365 598 / 777 060 456).
+    These tests MUST NOT be weakened or deleted."""
+
+    REQUIRED_OPLETALOVA = '797669633'   # bare digits, no spaces
+    REQUIRED_SOUKENICKA = '778622334'
+
+    LANGUAGE_PREFIXES = {'cs': '', 'en': '/en', 'ru': '/ru'}
+
+    PUBLIC_PAGES = [
+        '/',
+        '/masaze/',
+        '/cenik/',
+        '/rozvrh/',   # RedirectView -> home; follow=True in _assert_phone_guard
+        '/kontakt/',
+        '/o-nas/',
+        '/pravidla-salonu/',
+    ]
+
+    def setUp(self):
+        self.client = Client()
+
+    def _assert_phone_guard(self, path, follow=False):
+        response = self.client.get(path, follow=follow)
+        self.assertIn(
+            response.status_code, (200, 301, 302),
+            msg=f'Unexpected status {response.status_code} for {path}',
+        )
+        if response.status_code != 200:
+            return  # redirect targets are tested separately
+        from apps.core.phone_scrub import foreign_phones
+        html = response.content.decode()
+        fp = foreign_phones(html, django_settings.ALLOWED_NATIONALS)
+        self.assertEqual(fp, set(), msg=f'Foreign phones {fp} found in {path}')
+        compact = html.replace(' ', '').replace('\u00a0', '')
+        self.assertIn(
+            self.REQUIRED_OPLETALOVA,
+            compact,
+            msg=f'Opletalova number (+420 797 669 633) missing from {path}',
+        )
+        self.assertIn(
+            self.REQUIRED_SOUKENICKA,
+            compact,
+            msg=f'Soukenicka number (+420 778 622 334) missing from {path}',
+        )
+
+    def test_public_pages_have_both_numbers_no_forbidden_cs(self):
+        for page in self.PUBLIC_PAGES:
+            self._assert_phone_guard(page, follow=True)
+
+    def test_public_pages_have_both_numbers_no_forbidden_en(self):
+        for page in self.PUBLIC_PAGES:
+            self._assert_phone_guard('/en' + page if page != '/' else '/en/', follow=True)
+
+    def test_public_pages_have_both_numbers_no_forbidden_ru(self):
+        for page in self.PUBLIC_PAGES:
+            self._assert_phone_guard('/ru' + page if page != '/' else '/ru/', follow=True)
+
+    def test_404_contains_no_forbidden_number(self):
+        for prefix in ('', '/en', '/ru'):
+            response = self.client.get(f'{prefix}/nonexistent-page-xyz/')
+            if response.status_code == 404:
+                html = response.content.decode()
+                fp = foreign_phones(html, django_settings.ALLOWED_NATIONALS)
+                self.assertEqual(fp, set(), msg='Foreign phone found in 404 page')
+
+    def test_booking_out_opletalova_redirects_to_wa_opletalova(self):
+        response = self.client.get('/booking/out/?placement=test&studio=opletalova')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('420797669633', response['Location'])
+        self.assertNotIn('607', response['Location'])
+
+    def test_booking_out_soukenicka_redirects_to_wa_soukenicka(self):
+        response = self.client.get('/booking/out/?placement=test&studio=soukenicka')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('420778622334', response['Location'])
+        self.assertNotIn('607', response['Location'])
+
+    def test_booking_out_no_studio_defaults_to_opletalova(self):
+        response = self.client.get('/booking/out/?placement=test')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('420797669633', response['Location'])
+        self.assertNotIn('607', response['Location'])
+
+    def test_settings_allowed_phones_contains_exactly_two(self):
+        from django.conf import settings
+        self.assertEqual(
+            settings.ALLOWED_PHONES,
+            {settings.PHONE_OPLETALOVA, settings.PHONE_SOUKENICKA},
+        )
+        self.assertNotIn('+420 607 365 598', settings.ALLOWED_PHONES)
+        # Whitelist nationals
+        self.assertEqual(settings.ALLOWED_NATIONALS, {'797669633', '778622334'})
+        self.assertEqual(settings.FIRST_NATIONAL, '797669633')
+
+    def test_json_ld_local_business_contains_both_numbers(self):
+        response = self.client.get('/')
+        html = response.content.decode()
+        self.assertIn('420797669633', html.replace(" ", ""))
+        self.assertIn('420778622334', html.replace(" ", ""))
+        self.assertNotIn('607365598', html.replace(" ", ""))
+
+
+class PhoneScrubMiddlewareTests(TestCase):
+    """Tests for PhoneScrubMiddleware.
+
+    Uses foreign_phones() to check the whitelist invariant:
+    after scrubbing, no foreign phone remains.
+    An unrelated number (+420 731 234 567) is ALSO foreign and must be rewritten.
+    """
+
+    def _get_scrubbed(self, body: str) -> str:
+        from apps.core.middleware import PhoneScrubMiddleware
+        from django.test import RequestFactory
+        from django.http import HttpResponse
+        rf = RequestFactory()
+        request = rf.get('/')
+        response = HttpResponse(body, content_type='text/html; charset=utf-8')
+        mw = PhoneScrubMiddleware(lambda r: response)
+        result = mw(request)
+        return result.content.decode('utf-8')
+
+    def test_foreign_607_is_rewritten_in_all_forms(self):
+        body = (
+            '<a href="tel:+420607365598">+420 607 365 598</a> '
+            '<a href="https://wa.me/420607365598">WA</a>'
+        )
+        result = self._get_scrubbed(body)
+        self.assertEqual(foreign_phones(result, django_settings.ALLOWED_NATIONALS), set())
+
+    def test_unrelated_number_is_also_rewritten(self):
+        """Whitelist rule: +420 731 234 567 is foreign too and must disappear."""
+        body = '<p>+420 731 234 567</p>'
+        result = self._get_scrubbed(body)
+        self.assertEqual(foreign_phones(result, django_settings.ALLOWED_NATIONALS), set())
+        self.assertNotIn('731234567', result.replace(' ', ''))
+
+    def test_allowed_numbers_pass_through(self):
+        body = '<a href="tel:+420797669633">+420 797 669 633</a> +420 778 622 334'
+        result = self._get_scrubbed(body)
+        self.assertEqual(result, body)
+
+    def test_non_phone_digit_runs_pass_through(self):
+        """False positives: none of these should change."""
+        for text in [
+            'src="/v1420123456789/image.jpg"',
+            '<div id="420111222333444">x</div>',
+            '<dd>1 420 Kč</dd>',
+            'https://res.cloudinary.com/demo/image/upload/v1607365598/sample.jpg',
+        ]:
+            result = self._get_scrubbed(text)
+            self.assertEqual(result, text, msg=f'Should be unchanged: {text!r}')
+
+    def test_admin_path_not_touched(self):
+        from apps.core.middleware import PhoneScrubMiddleware
+        from django.test import RequestFactory
+        from django.http import HttpResponse
+        body = '<p>+420 607 365 598</p>'
+        rf = RequestFactory()
+        request = rf.get('/admin/core/sitesettings/')
+        response = HttpResponse(body, content_type='text/html')
+        mw = PhoneScrubMiddleware(lambda r: response)
+        result = mw(request)
+        # Admin path: untouched
+        self.assertEqual(result.content.decode(), body)
+
+    def test_scrub_exception_returns_original_response(self):
+        from apps.core.middleware import PhoneScrubMiddleware
+        from django.test import RequestFactory
+        from django.http import HttpResponse
+        rf = RequestFactory()
+        request = rf.get('/')
+        body = b'<p>hello</p>'
+        response = HttpResponse(body, content_type='text/html')
+        # Force an exception by patching _scrub
+        original_scrub = PhoneScrubMiddleware._scrub
+        def bad_scrub(self, req, resp):
+            raise RuntimeError('injected')
+        PhoneScrubMiddleware._scrub = bad_scrub
+        try:
+            mw = PhoneScrubMiddleware(lambda r: response)
+            result = mw(request)
+            self.assertEqual(result.content, body)
+        finally:
+            PhoneScrubMiddleware._scrub = original_scrub

@@ -17,8 +17,9 @@ def _social_urls():
     return {
         'SITE_INSTAGRAM': site.instagram_url or settings.SITE_INSTAGRAM,
         'SITE_FACEBOOK': site.facebook_url or settings.SITE_FACEBOOK,
-        # Always use the hard-coded constant — never the DB or hub value.
-        'SITE_WHATSAPP_URL': settings.SITE_WHATSAPP,
+        # WhatsApp: Opletalova is the first/default; both are available via SITE_PHONES.
+        # The chooser links in templates use SITE_PHONES for the full list.
+        'SITE_WHATSAPP_URL': settings.PHONE_OPLETALOVA_WA,
     }
 
 
@@ -33,10 +34,15 @@ def site_settings(request):
     aggregate = Review.objects.filter(is_published=True).aggregate(
         avg=Avg('rating'), count=Count('id')
     )
+    # Both studio phone numbers, ordered Opletalova first (owner decision 2026-12-08).
+    phones = site.get_all_phones()
     return {
         'SITE_NAME': settings.SITE_NAME,
         'SITE_URL': settings.SITE_URL,
-        'SITE_PHONE': settings.SITE_PHONE,
+        # SITE_PHONE is intentionally absent; templates use SITE_PHONES instead.
+        'SITE_PHONES': phones,                          # list of dicts with label/display/tel_href/wa_url
+        'SITE_PHONE_OPLETALOVA': settings.PHONE_OPLETALOVA,
+        'SITE_PHONE_SOUKENICKA': settings.PHONE_SOUKENICKA,
         'SITE_EMAIL': settings.SITE_EMAIL,
         'SITE_ADDRESS': settings.SITE_ADDRESS,
         'SITE_STREET': settings.SITE_STREET,
@@ -45,7 +51,6 @@ def site_settings(request):
         'SITE_COUNTRY': settings.SITE_COUNTRY,
         'SITE_LAT': settings.SITE_LAT,
         'SITE_LNG': settings.SITE_LNG,
-        'SITE_HOURS': site.get_hours_for_language(lang),
         'SITE_HOURS': site.get_hours_for_language(lang),
         **_social_urls(),
         'GA4_MEASUREMENT_ID': settings.GA4_MEASUREMENT_ID,

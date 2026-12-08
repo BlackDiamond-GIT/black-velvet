@@ -31,19 +31,32 @@ SITE_LNG = 14.4461347
 SITE_INSTAGRAM = config('SITE_INSTAGRAM', default='')
 SITE_FACEBOOK = config('SITE_FACEBOOK', default='')
 
-# ── Allowed phone numbers (owner decision 2026-10-30) ─────────────────────────
-# MAIN is used everywhere: header, footer, hero, contact, booking, WhatsApp, JSON-LD.
-# STUDIO_1 / STUDIO_2 are only valid in per-studio location blocks.
-# Nothing else. No rotation, no DB/env/hub override.
-PHONE_MAIN        = '+420 607 365 598'
-PHONE_MAIN_DIGITS = '420607365598'        # for wa.me/ links
-PHONE_MAIN_WA     = 'https://wa.me/420607365598'
-PHONE_STUDIO_1    = '+420 797 669 633'    # studio location only
-PHONE_STUDIO_2    = '+420 778 622 334'    # studio location only
-ALLOWED_PHONES    = {PHONE_MAIN, PHONE_STUDIO_1, PHONE_STUDIO_2}
+# ── Phone numbers (owner decision 2026-12-08) ─────────────────────────────────
+# Exactly two numbers allowed on the website — one per studio.
+# 607 365 598 is reserved for Facebook/Instagram ads and must NOT appear here.
+# No rotation, no DB/env/hub override, no "main" single-number concept.
+#
+# STUDIOS is the single source of truth. All other constants are derived from it.
+# (street label, nine national digits) — Opletalova first (site order)
+STUDIOS = (("Opletalova", "797669633"), ("Soukenická", "778622334"))
+ALLOWED_NATIONALS = frozenset(n for _label, n in STUDIOS)
+FIRST_NATIONAL = STUDIOS[0][1]   # 797669633
 
-SITE_PHONE    = PHONE_MAIN
-SITE_WHATSAPP = PHONE_MAIN_WA
+def phone_display(n): return f"+420 {n[:3]} {n[3:6]} {n[6:]}"  # +420 797 669 633
+def phone_tel(n):     return f"tel:+420{n}"
+def phone_wa(n):      return f"420{n}"
+def phone_wa_url(n):  return f"https://wa.me/420{n}"
+
+# Named constants derived from STUDIOS — these names are used throughout the codebase
+_OPL, _SOU = STUDIOS[0][1], STUDIOS[1][1]
+PHONE_OPLETALOVA        = phone_display(_OPL)   # '+420 797 669 633'
+PHONE_OPLETALOVA_DIGITS = phone_wa(_OPL)        # '420797669633'
+PHONE_OPLETALOVA_WA     = phone_wa_url(_OPL)    # 'https://wa.me/420797669633'
+PHONE_SOUKENICKA        = phone_display(_SOU)   # '+420 778 622 334'
+PHONE_SOUKENICKA_DIGITS = phone_wa(_SOU)        # '420778622334'
+PHONE_SOUKENICKA_WA     = phone_wa_url(_SOU)    # 'https://wa.me/420778622334'
+# ALLOWED_PHONES kept for backward compat (tests reference it)
+ALLOWED_PHONES          = {PHONE_OPLETALOVA, PHONE_SOUKENICKA}
 
 INSTALLED_APPS = [
     'unfold',
@@ -87,6 +100,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'apps.core.middleware.CsPrefixRedirectMiddleware',
     'apps.core.middleware.AdminLocaleMiddleware',
+    'apps.core.middleware.PhoneScrubMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

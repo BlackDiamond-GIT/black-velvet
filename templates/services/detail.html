@@ -25,8 +25,7 @@
           <dd>{{ service.duration_display }}</dd>
         </div>
       </dl>
-      {% whatsapp_url placement="service_detail_rezervace" as wa_svc_url %}
-      <a href="{{ wa_svc_url }}" class="btn btn--primary" data-track-cta="service_detail_rezervace">{% trans "Rezervovat masáž" %}</a>
+      {% include "partials/wa_chooser.html" with placement="service_detail_rezervace" btn_label=_("Rezervovat masáž") btn_class="btn btn--primary" %}
     </div>
   </article>
   <div class="service-detail__content reveal">

@@ -10,7 +10,9 @@ from apps.services.models import Service
 from apps.team.models import Masseuse
 
 from .click_tracking import log_booking_click
-from .utils import build_whatsapp_url
+from .utils import STUDIO_OPLETALOVA, STUDIO_SOUKENICKA, build_whatsapp_url
+
+_VALID_STUDIOS = {STUDIO_OPLETALOVA, STUDIO_SOUKENICKA}
 
 
 def _parse_duration(raw: str) -> int | None:
@@ -27,6 +29,7 @@ def _booking_out_response(
     masseuse_slug: str = '',
     service_slug: str = '',
     duration_raw: str = '',
+    studio: str | None = None,
 ) -> HttpResponseRedirect:
     masseuse_name = ''
     if masseuse_slug:
@@ -52,35 +55,45 @@ def _booking_out_response(
         service_name=service_name,
         duration=duration_raw,
         lang=get_language() or 'cs',
+        studio=studio,
     )
     return HttpResponseRedirect(url)
 
 
 def booking_out(request: HttpRequest) -> HttpResponseRedirect:
+    studio_raw = (request.GET.get('studio') or '').strip().lower()
+    studio = studio_raw if studio_raw in _VALID_STUDIOS else None
     return _booking_out_response(
         request,
         placement=request.GET.get('placement', 'unknown'),
         masseuse_slug=(request.GET.get('masseuse') or '').strip(),
         service_slug=(request.GET.get('service') or '').strip(),
         duration_raw=request.GET.get('duration', ''),
+        studio=studio,
     )
 
 
 def whatsapp_redirect(request: HttpRequest, slug: str | None = None) -> HttpResponseRedirect:
+    studio_raw = (request.GET.get('studio') or '').strip().lower()
+    studio = studio_raw if studio_raw in _VALID_STUDIOS else None
     return _booking_out_response(
         request,
         placement=request.GET.get('placement', 'unknown'),
         masseuse_slug=(slug or '').strip(),
         service_slug=(request.GET.get('service') or '').strip(),
         duration_raw=request.GET.get('duration', ''),
+        studio=studio,
     )
 
 
 def whatsapp_general(request: HttpRequest) -> HttpResponseRedirect:
+    studio_raw = (request.GET.get('studio') or '').strip().lower()
+    studio = studio_raw if studio_raw in _VALID_STUDIOS else None
     return _booking_out_response(
         request,
         placement=request.GET.get('placement', 'unknown'),
         masseuse_slug=(request.GET.get('masseuse') or '').strip(),
         service_slug=(request.GET.get('service') or '').strip(),
         duration_raw=request.GET.get('duration', ''),
+        studio=studio,
     )

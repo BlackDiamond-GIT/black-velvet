@@ -33,10 +33,12 @@
         </p>
       </section>
     </div>
-    <a href="tel:{{ SITE_PHONE|cut:' ' }}" class="contact-card reveal rd2">
+    <div class="contact-card reveal rd2">
       <span class="contact-card__label">{% trans "Telefon" %}</span>
-      <span class="contact-card__value">{{ SITE_PHONE }}</span>
-    </a>
+      {% for p in SITE_PHONES %}
+      <a href="{{ p.tel_href }}" class="contact-card__value" style="display:block;text-decoration:none;">{{ p.label }} {{ p.display }}</a>
+      {% endfor %}
+    </div>
     <a href="mailto:{{ SITE_EMAIL }}" class="contact-card reveal rd3">
       <span class="contact-card__label">E-mail</span>
       <span class="contact-card__value contact-card__value--muted">{{ SITE_EMAIL }}</span>

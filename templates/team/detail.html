@@ -25,8 +25,7 @@
         {% endfor %}
       </ul>
       {% endif %}
-      {% whatsapp_url placement="masseuse_detail_rezervace" as wa_masseuse_url %}
-      <a href="{{ wa_masseuse_url }}" class="btn btn--primary" data-track-cta="masseuse_detail_rezervace">{% trans "Rezervovat s touto masérkou" %}</a>
+      {% include "partials/wa_chooser.html" with placement="masseuse_detail_rezervace" btn_label=_("Rezervovat s touto masérkou") btn_class="btn btn--primary" %}
     </div>
   </div>
 </div>

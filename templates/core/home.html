@@ -23,8 +23,7 @@
       <h1 class="hero__title">{% trans "Masáž a relaxace" %}</h1>
       <p class="hero__desc">{% trans "Black Velvet Spa — luxusní masážní salon v srdci Prahy. Odhalte svůj vlastní ráj." %}</p>
       <div class="hero__actions">
-        {% whatsapp_url placement="hero_rezervovat" as wa_hero_url %}
-        <a href="{{ wa_hero_url }}" class="btn btn--primary btn--lg" data-track-cta="hero_rezervovat">{% trans "Rezervovat" %}</a>
+        {% include "partials/wa_chooser.html" with placement="hero_rezervovat" btn_label=_("Rezervovat") btn_class="btn btn--primary btn--lg" %}
         <a href="{% url 'services:list' %}" class="btn btn--outline btn--lg">{% trans "Naše masáže" %}</a>
       </div>
     </div>
@@ -119,7 +118,9 @@
           </div>
         </div>
         <div class="contact-info__row">
-          <a href="tel:{{ SITE_PHONE|cut:' ' }}" style="font-size:15px;font-weight:500;text-decoration:none;">{{ SITE_PHONE }}</a>
+          <div class="phones-pair">
+            {% for p in SITE_PHONES %}<a href="{{ p.tel_href }}" class="phones-pair__item" style="font-size:15px;font-weight:500;text-decoration:none;">{{ p.label }} {{ p.display }}</a>{% if not forloop.last %}<span class="phones-pair__sep"> / </span>{% endif %}{% endfor %}
+          </div>
         </div>
         <div class="contact-info__row">
           <a href="mailto:{{ SITE_EMAIL }}" style="font-size:14px;color:rgba(240,233,224,.5);text-decoration:none;">{{ SITE_EMAIL }}</a>
@@ -143,8 +144,7 @@
   <div class="cta-banner__glow" aria-hidden="true"></div>
   <div class="container" style="position:relative;z-index:1;max-width:700px;text-align:center;">
     <h2 class="reveal section-heading section-heading--center" style="margin-bottom:36px;">{% trans "Odhalte svůj vlastní ráj" %}</h2>
-    {% whatsapp_url placement="cta_banner" as wa_cta_url %}
-    <a href="{{ wa_cta_url }}" class="reveal rd1 btn btn--primary btn--lg" data-track-cta="cta_banner">{% trans "Rezervovat masáž" %}</a>
+    {% include "partials/wa_chooser.html" with placement="cta_banner" btn_label=_("Rezervovat masáž") btn_class="reveal rd1 btn btn--primary btn--lg" %}
   </div>
 </section>
 {% endblock %}

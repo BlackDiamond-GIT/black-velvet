@@ -202,6 +202,21 @@
     border-top: 1px solid rgba(190, 30, 45, 0.18);
     -webkit-transform: translateZ(0);
     transform: translateZ(0);
+    /* Allow the chooser dropdown to overflow upward */
+    overflow: visible;
+  }
+
+  /* Bottom-nav chooser summary: must have an explicit bounding box so the
+     browser hit-test and automated checks can interact with it.
+     (When <details> has display:flex inline, Chromium forces summary to
+     display:contents with zero area; using the class display instead avoids this.) */
+  .mobile-bottom-nav__chooser-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--mobile-nav-height);
+    color: var(--color-crimson);
   }
 
   @supports (-webkit-touch-callout: none) {
