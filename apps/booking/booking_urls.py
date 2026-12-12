@@ -6,7 +6,7 @@ import urllib.parse
 
 from django.urls import reverse
 
-from .utils import STUDIO_OPLETALOVA, STUDIO_SOUKENICKA
+from .utils import STUDIO_OPLETALOVA
 
 
 def build_booking_out_url(
@@ -38,32 +38,22 @@ def build_booking_out_url(
     return f"{reverse('booking:booking_out')}?{query}"
 
 
-def build_booking_out_url_pair(
+def build_booking_out_url_opletalova(
     *,
     placement: str,
     masseuse_slug: str = "",
     service_slug: str = "",
     duration: str = "",
     page: str = "",
-) -> tuple[str, str]:
-    """Return (opletalova_url, soukenicka_url) pair for the studio chooser."""
-    return (
-        build_booking_out_url(
-            placement=placement,
-            masseuse_slug=masseuse_slug,
-            service_slug=service_slug,
-            duration=duration,
-            page=page,
-            studio=STUDIO_OPLETALOVA,
-        ),
-        build_booking_out_url(
-            placement=placement,
-            masseuse_slug=masseuse_slug,
-            service_slug=service_slug,
-            duration=duration,
-            page=page,
-            studio=STUDIO_SOUKENICKA,
-        ),
+) -> str:
+    """Return Opletalova booking URL (owner decision 2026-12-12: single studio)."""
+    return build_booking_out_url(
+        placement=placement,
+        masseuse_slug=masseuse_slug,
+        service_slug=service_slug,
+        duration=duration,
+        page=page,
+        studio=STUDIO_OPLETALOVA,
     )
 
 

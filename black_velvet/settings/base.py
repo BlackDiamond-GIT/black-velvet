@@ -31,14 +31,15 @@ SITE_LNG = 14.4461347
 SITE_INSTAGRAM = config('SITE_INSTAGRAM', default='')
 SITE_FACEBOOK = config('SITE_FACEBOOK', default='')
 
-# ── Phone numbers (owner decision 2026-12-08) ─────────────────────────────────
-# Exactly two numbers allowed on the website — one per studio.
+# ── Phone numbers (owner decision 2026-12-12) ─────────────────────────────────
+# Exactly ONE number allowed on the website — Opletalova only.
+# The second studio number was retired on 2026-12-12.
 # 607 365 598 is reserved for Facebook/Instagram ads and must NOT appear here.
-# No rotation, no DB/env/hub override, no "main" single-number concept.
+# No rotation, no DB/env/hub override, no chooser.
 #
 # STUDIOS is the single source of truth. All other constants are derived from it.
-# (street label, nine national digits) — Opletalova first (site order)
-STUDIOS = (("Opletalova", "797669633"), ("Soukenická", "778622334"))
+# (street label, nine national digits)
+STUDIOS = (("Opletalova", "797669633"),)
 ALLOWED_NATIONALS = frozenset(n for _label, n in STUDIOS)
 FIRST_NATIONAL = STUDIOS[0][1]   # 797669633
 
@@ -48,15 +49,12 @@ def phone_wa(n):      return f"420{n}"
 def phone_wa_url(n):  return f"https://wa.me/420{n}"
 
 # Named constants derived from STUDIOS — these names are used throughout the codebase
-_OPL, _SOU = STUDIOS[0][1], STUDIOS[1][1]
+_OPL = STUDIOS[0][1]
 PHONE_OPLETALOVA        = phone_display(_OPL)   # '+420 797 669 633'
 PHONE_OPLETALOVA_DIGITS = phone_wa(_OPL)        # '420797669633'
 PHONE_OPLETALOVA_WA     = phone_wa_url(_OPL)    # 'https://wa.me/420797669633'
-PHONE_SOUKENICKA        = phone_display(_SOU)   # '+420 778 622 334'
-PHONE_SOUKENICKA_DIGITS = phone_wa(_SOU)        # '420778622334'
-PHONE_SOUKENICKA_WA     = phone_wa_url(_SOU)    # 'https://wa.me/420778622334'
 # ALLOWED_PHONES kept for backward compat (tests reference it)
-ALLOWED_PHONES          = {PHONE_OPLETALOVA, PHONE_SOUKENICKA}
+ALLOWED_PHONES          = {PHONE_OPLETALOVA}
 
 INSTALLED_APPS = [
     'unfold',

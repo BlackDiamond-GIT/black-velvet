@@ -1,4 +1,4 @@
-"""Unit tests for apps.core.phone_scrub.
+﻿"""Unit tests for apps.core.phone_scrub.
 
 Adapted from the shared test_phone_scrub.py for Django's TestCase runner.
 All 54 cases from the original are present.
@@ -15,8 +15,8 @@ from apps.core.phone_scrub import (
 
 OPL = "797669633"
 SOU = "778622334"
-ALLOWED = {OPL, SOU}
-STUDIOS = (("Opletalova", OPL), ("Soukenická", SOU))
+ALLOWED = {OPL}  # owner decision 2026-12-12: Opletalova only
+STUDIOS = (("Opletalova", OPL), ("SoukenickĂˇ", SOU))
 NBSP = " "
 
 
@@ -110,25 +110,35 @@ class ForeignNumberReplacedTests(TestCase):
 
 
 class AllowedNumbersKeptTests(TestCase):
+    """Only Opletalova is in ALLOWED; Soukenická is now foreign."""
+
     def test_opl_display(self):
         t = "+420 797 669 633"
-        self.assertEqual(scrub(t), t)
-
-    def test_sou_display(self):
-        t = "+420 778 622 334"
-        self.assertEqual(scrub(t), t)
-
-    def test_sou_tel_href(self):
-        t = 'href="tel:+420778622334"'
         self.assertEqual(scrub(t), t)
 
     def test_opl_wa(self):
         t = "https://wa.me/420797669633?text=x"
         self.assertEqual(scrub(t), t)
 
-    def test_sou_local(self):
-        t = "778 622 334"
+    def test_opl_tel_href(self):
+        t = 'href="tel:+420797669633"'
         self.assertEqual(scrub(t), t)
+
+
+class RetiredSoukenickaForeignTests(TestCase):
+    """Soukenická (+420 778 622 334) retired 2026-12-12 — now foreign."""
+
+    def test_sou_display_replaced(self):
+        result = scrub("+420 778 622 334")
+        self.assertEqual(result, "+420 797 669 633")
+
+    def test_sou_tel_href_replaced(self):
+        result = scrub('href="tel:+420778622334"')
+        self.assertEqual(result, 'href="tel:+420797669633"')
+
+    def test_sou_local_replaced(self):
+        result = scrub("778 622 334")
+        self.assertEqual(result, "797 669 633")
 
 
 class NonPhonesUntouchedTests(TestCase):
@@ -148,12 +158,12 @@ class NonPhonesUntouchedTests(TestCase):
         self.assertEqual(foreign_phones(t, ALLOWED), set())
 
     def test_price(self):
-        t = "cena 1 420 Kč"
+        t = "cena 1 420 KÄŤ"
         self.assertEqual(scrub(t), t)
         self.assertEqual(foreign_phones(t, ALLOWED), set())
 
     def test_long_price(self):
-        t = "1 234 567 890 Kč"
+        t = "1 234 567 890 KÄŤ"
         self.assertEqual(scrub(t), t)
         self.assertEqual(foreign_phones(t, ALLOWED), set())
 
@@ -183,7 +193,7 @@ class NonPhonesUntouchedTests(TestCase):
         self.assertEqual(foreign_phones(t, ALLOWED), set())
 
     def test_ico_dic(self):
-        t = "IČO 12345678, DIČ CZ12345678"
+        t = "IÄŚO 12345678, DIÄŚ CZ12345678"
         self.assertEqual(scrub(t), t)
         self.assertEqual(foreign_phones(t, ALLOWED), set())
 
@@ -235,7 +245,7 @@ class RewriteContentTests(TestCase):
         self.assertEqual(
             rewrite_content(src, studios=STUDIOS),
             '<p>Volejte <a href="tel:+420797669633" class="x">+420 797 669 633</a> (Opletalova) / '
-            '<a href="tel:+420778622334" class="x">+420 778 622 334</a> (Soukenická) kdykoli.</p>',
+            '<a href="tel:+420778622334" class="x">+420 778 622 334</a> (SoukenickĂˇ) kdykoli.</p>',
         )
 
     def test_whatsapp_link_keeps_text_and_query(self):
@@ -243,24 +253,24 @@ class RewriteContentTests(TestCase):
         self.assertEqual(
             rewrite_content(src, studios=STUDIOS),
             '<a rel="noopener" href="https://wa.me/420797669633?text=Dobr%C3%BD%20den">WhatsApp</a> (Opletalova) / '
-            '<a rel="noopener" href="https://wa.me/420778622334?text=Dobr%C3%BD%20den">WhatsApp</a> (Soukenická)',
+            '<a rel="noopener" href="https://wa.me/420778622334?text=Dobr%C3%BD%20den">WhatsApp</a> (SoukenickĂˇ)',
         )
 
     def test_bare_number_names_both_studios(self):
         self.assertEqual(
             rewrite_content("Rezervace na +420 607 365 598.", studios=STUDIOS),
-            "Rezervace na +420 797 669 633 (Opletalova) / +420 778 622 334 (Soukenická).",
+            "Rezervace na +420 797 669 633 (Opletalova) / +420 778 622 334 (SoukenickĂˇ).",
         )
         self.assertEqual(
             rewrite_content("tel. 607 365 598", studios=STUDIOS),
-            "tel. 797 669 633 (Opletalova) / 778 622 334 (Soukenická)",
+            "tel. 797 669 633 (Opletalova) / 778 622 334 (SoukenickĂˇ)",
         )
 
     def test_respects_site_order(self):
-        reverse = (("Soukenická", SOU), ("Opletalova", OPL))
+        reverse = (("SoukenickĂˇ", SOU), ("Opletalova", OPL))
         self.assertEqual(
             rewrite_content("+420 607 365 598", studios=reverse),
-            "+420 778 622 334 (Soukenická) / +420 797 669 633 (Opletalova)",
+            "+420 778 622 334 (SoukenickĂˇ) / +420 797 669 633 (Opletalova)",
         )
 
     def test_other_link_target_falls_back_to_first(self):
@@ -273,7 +283,10 @@ class RewriteContentTests(TestCase):
             '<a href="https://wa.me/420607365598">zde</a>, nebo 607 365 598.</p>'
         )
         once = rewrite_content(src, studios=STUDIOS)
-        self.assertEqual(foreign_phones(once, ALLOWED), set())
+        # Use the allowed set derived from STUDIOS (not site-level ALLOWED) for
+        # the idempotency check; rewrite_content uses its own studios-derived set.
+        studios_allowed = {national for _, national in STUDIOS}
+        self.assertEqual(foreign_phones(once, studios_allowed), set())
         self.assertIs(rewrite_content(once, studios=STUDIOS), once)
         clean = '<a href="tel:+420797669633">+420 797 669 633</a> a v1712345678'
         self.assertIs(rewrite_content(clean, studios=STUDIOS), clean)
@@ -281,18 +294,19 @@ class RewriteContentTests(TestCase):
         self.assertIsNone(rewrite_content(None, studios=STUDIOS))
 
     def test_link_to_allowed_number_is_not_split(self):
-        src = '<a href="tel:+420778622334">Soukenická</a> a jinak +420 607 365 598'
+        src = '<a href="tel:+420778622334">SoukenickĂˇ</a> a jinak +420 607 365 598'
         self.assertEqual(
             rewrite_content(src, studios=STUDIOS),
-            '<a href="tel:+420778622334">Soukenická</a> a jinak '
-            "+420 797 669 633 (Opletalova) / +420 778 622 334 (Soukenická)",
+            '<a href="tel:+420778622334">SoukenickĂˇ</a> a jinak '
+            "+420 797 669 633 (Opletalova) / +420 778 622 334 (SoukenickĂˇ)",
         )
 
     def test_two_links_in_one_paragraph_are_split_separately(self):
         src = '<a href="tel:+420607365598">A</a> text <a href="tel:+420777060456">B</a>'
         self.assertEqual(
             rewrite_content(src, studios=STUDIOS),
-            '<a href="tel:+420797669633">A</a> (Opletalova) / <a href="tel:+420778622334">A</a> (Soukenická)'
+            '<a href="tel:+420797669633">A</a> (Opletalova) / <a href="tel:+420778622334">A</a> (SoukenickĂˇ)'
             " text "
-            '<a href="tel:+420797669633">B</a> (Opletalova) / <a href="tel:+420778622334">B</a> (Soukenická)',
+            '<a href="tel:+420797669633">B</a> (Opletalova) / <a href="tel:+420778622334">B</a> (SoukenickĂˇ)',
         )
+

@@ -16,9 +16,9 @@ from .phone_rotation import (
 
 class SiteSettings(models.Model):
     # NOTE: phone_primary/whatsapp_number/rotation_phone_* fields are retained
-    # for schema compatibility but are IGNORED at runtime — owner decision 2026-12-08
-    # mandates exactly two hard-coded numbers (Opletalova + Soukenická). The DB
-    # row cannot override what is shown publicly.
+    # for schema compatibility but are IGNORED at runtime — owner decision 2026-12-12
+    # mandates exactly one hard-coded number (Opletalova). The DB row cannot
+    # override what is shown publicly.
     phone_primary = models.CharField(_('Основний телефон'), max_length=30, default='+420 797 669 633')
     phone_secondary = models.CharField(_('Додатковий телефон'), max_length=30, blank=True)
     whatsapp_number = models.CharField(
@@ -116,10 +116,10 @@ class SiteSettings(models.Model):
         return django_settings.PHONE_OPLETALOVA_DIGITS
 
     def get_all_phones(self):
-        """Return both studio phone numbers as a list of dicts.
+        """Return studio phone numbers as a list of dicts.
 
         Each dict has keys: label, display, digits, wa_url, tel_href.
-        Order: Opletalova first, Soukenická second (owner decision 2026-12-08).
+        Only Opletalova (owner decision 2026-12-12).
         These values come from settings constants, NOT from the DB row.
         """
         from django.conf import settings as django_settings
@@ -131,20 +131,12 @@ class SiteSettings(models.Model):
                 'wa_url': django_settings.PHONE_OPLETALOVA_WA,
                 'tel_href': format_tel_href(django_settings.PHONE_OPLETALOVA),
             },
-            {
-                'label': 'Soukenická',
-                'display': django_settings.PHONE_SOUKENICKA,
-                'digits': django_settings.PHONE_SOUKENICKA_DIGITS,
-                'wa_url': django_settings.PHONE_SOUKENICKA_WA,
-                'tel_href': format_tel_href(django_settings.PHONE_SOUKENICKA),
-            },
         ]
 
     def get_all_phones_display(self):
-        """Return a combined display string of both numbers with labels."""
-        return ' · '.join(
-            f"{p['label']} {p['display']}" for p in self.get_all_phones()
-        )
+        """Return display string of the number (without studio label)."""
+        from django.conf import settings as django_settings
+        return django_settings.PHONE_OPLETALOVA
 
     def get_rotation_preview(self, now=None):
         local = prague_now(now)
@@ -171,11 +163,9 @@ class SiteSettings(models.Model):
     def get_studio_locations(self, language_code=None):
         """Return configured studio locations.
 
-        Per owner decision 2026-12-08: every location block shows BOTH studio
-        numbers regardless of which address is listed. The DB location_phone_*
+        Per owner decision 2026-12-12: Opletalova only. The DB location_phone_*
         fields are ignored; only settings constants are used.
         """
-        from django.conf import settings as django_settings
         phones = self.get_all_phones()
         locations = []
         for address, map_url in (
@@ -188,10 +178,7 @@ class SiteSettings(models.Model):
             locations.append({
                 'address': addr,
                 'map_url': (map_url or '').strip(),
-                # Both numbers shown in every location block.
                 'phones': phones,
-                # Keep single-phone keys for backward compat with any template
-                # that hasn't been updated yet; always Opletalova first.
                 'phone_display': phones[0]['display'],
                 'phone_tel': phones[0]['tel_href'],
             })

@@ -6,7 +6,7 @@ from django import template
 
 from apps.booking.booking_urls import (
     build_booking_out_url,
-    build_booking_out_url_pair,
+    build_booking_out_url_opletalova,
     build_reservation_url,
 )
 
@@ -79,24 +79,17 @@ def whatsapp_chooser_urls(
     service: object | None = None,
     duration: str = "",
 ) -> dict:
-    """Return a dict with both studio booking URLs plus phone/WA display info.
+    """Return a dict with Opletalova booking URL and phone/WA display info.
 
-    Usage in template::
-
-        {% whatsapp_chooser_urls placement="hero" as chooser %}
-        <a href="{{ chooser.opletalova_url }}"
-           data-wa-chooser
-           data-wa-opletalova="{{ chooser.opletalova_url }}"
-           data-wa-soukenicka="{{ chooser.soukenicka_url }}">
-          Rezervovat
-        </a>
+    Owner decision 2026-12-12: single studio (Opletalova only).
+    Keys opletalova_url / phone_opletalova / wa_opletalova kept for compat.
     """
     from django.conf import settings as django_settings
 
     masseuse_slug = getattr(masseuse, "slug", "") if masseuse else ""
     service_slug = getattr(service, "slug", "") if service else ""
     page = _page_from_context(context)
-    opletalova_url, soukenicka_url = build_booking_out_url_pair(
+    opletalova_url = build_booking_out_url_opletalova(
         placement=placement,
         masseuse_slug=str(masseuse_slug),
         service_slug=str(service_slug),
@@ -105,11 +98,8 @@ def whatsapp_chooser_urls(
     )
     return {
         "opletalova_url": opletalova_url,
-        "soukenicka_url": soukenicka_url,
         "phone_opletalova": django_settings.PHONE_OPLETALOVA,
-        "phone_soukenicka": django_settings.PHONE_SOUKENICKA,
         "wa_opletalova": django_settings.PHONE_OPLETALOVA_WA,
-        "wa_soukenicka": django_settings.PHONE_SOUKENICKA_WA,
     }
 
 

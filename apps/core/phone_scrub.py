@@ -1,11 +1,10 @@
-"""Safety net for the rule "only our two phone numbers on the website".
+"""Safety net for the rule "only allowed phone numbers on the website".
 
-Owner's decision of 8 Dec 2026: the website may show only the phone of the
-Opletalova studio and the phone of the Soukenická studio, nothing else. This
-module holds the number-matching logic; the numbers themselves live in the
-site's constants module and are passed in, so this file is identical on every
-site of the studios (the regex is the one that has guarded tantra-prague.com
-since 30 Oct 2026).
+Owner's decision of 12 Dec 2026: the website may show only the Opletalova
+studio number (+420 797 669 633). This module holds the number-matching logic;
+the numbers themselves live in the site's constants module and are passed in,
+so this file is reusable on any site of the studios (the regex is the one that
+has guarded tantra-prague.com since 30 Oct 2026).
 
 Two tools:
 
@@ -149,10 +148,8 @@ def rewrite_content(text: str, *, studios: Sequence[tuple[str, str]]) -> str:
     ``studios`` is the site's ordered list of ``(street label, national number)``.
 
     * ``<a href="tel:…">…</a>`` or a WhatsApp link whose target is a foreign
-      number becomes one link per studio, each followed by its street name:
-      ``<a href="tel:+420797669633">+420 797 669 633</a> (Opletalova) / <a …>…</a> (Soukenická)``.
-    * A bare foreign number in text becomes
-      ``+420 797 669 633 (Opletalova) / +420 778 622 334 (Soukenická)``.
+      number becomes one link per studio, each followed by its street name.
+    * A bare foreign number in text becomes one number string per studio.
     * A foreign number in any other link target falls back to the first studio.
 
     Idempotent: text that already names only the studios' numbers is returned

@@ -10,9 +10,9 @@ from apps.services.models import Service
 from apps.team.models import Masseuse
 
 from .click_tracking import log_booking_click
-from .utils import STUDIO_OPLETALOVA, STUDIO_SOUKENICKA, build_whatsapp_url
+from .utils import STUDIO_OPLETALOVA, build_whatsapp_url
 
-_VALID_STUDIOS = {STUDIO_OPLETALOVA, STUDIO_SOUKENICKA}
+_VALID_STUDIOS = {STUDIO_OPLETALOVA}
 
 
 def _parse_duration(raw: str) -> int | None:

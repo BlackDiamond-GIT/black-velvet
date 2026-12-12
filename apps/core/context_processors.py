@@ -17,8 +17,7 @@ def _social_urls():
     return {
         'SITE_INSTAGRAM': site.instagram_url or settings.SITE_INSTAGRAM,
         'SITE_FACEBOOK': site.facebook_url or settings.SITE_FACEBOOK,
-        # WhatsApp: Opletalova is the first/default; both are available via SITE_PHONES.
-        # The chooser links in templates use SITE_PHONES for the full list.
+        # WhatsApp: Opletalova only (owner decision 2026-12-12).
         'SITE_WHATSAPP_URL': settings.PHONE_OPLETALOVA_WA,
     }
 
@@ -40,9 +39,9 @@ def site_settings(request):
         'SITE_NAME': settings.SITE_NAME,
         'SITE_URL': settings.SITE_URL,
         # SITE_PHONE is intentionally absent; templates use SITE_PHONES instead.
+        # Only Opletalova (owner decision 2026-12-12); SITE_PHONES has one entry.
         'SITE_PHONES': phones,                          # list of dicts with label/display/tel_href/wa_url
         'SITE_PHONE_OPLETALOVA': settings.PHONE_OPLETALOVA,
-        'SITE_PHONE_SOUKENICKA': settings.PHONE_SOUKENICKA,
         'SITE_EMAIL': settings.SITE_EMAIL,
         'SITE_ADDRESS': settings.SITE_ADDRESS,
         'SITE_STREET': settings.SITE_STREET,
