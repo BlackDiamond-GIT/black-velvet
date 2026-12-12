@@ -7,20 +7,16 @@ import urllib.parse
 from django.conf import settings as django_settings
 from django.utils.translation import get_language
 
-# Studio keys — used in URL param studio=opletalova|soukenicka
+# Studio key — owner decision 2026-12-12: Opletalova only.
 STUDIO_OPLETALOVA = "opletalova"
-STUDIO_SOUKENICKA = "soukenicka"
 
 
 def _number_for_studio(studio: str | None) -> str:
-    """Return wa.me digits for the given studio key.
+    """Return wa.me digits for the studio (always Opletalova).
 
-    Defaults to Opletalova when studio is unknown/unset.
-    Owner decision 2026-12-08: only these two numbers are allowed.
+    Owner decision 2026-12-12: only one number allowed; any value returns
+    Opletalova.
     """
-    if studio == STUDIO_SOUKENICKA:
-        return django_settings.PHONE_SOUKENICKA_DIGITS
-    # Default / opletalova — also covers any unrecognised value
     return django_settings.PHONE_OPLETALOVA_DIGITS
 
 
@@ -33,9 +29,8 @@ def build_whatsapp_url(
 ) -> str:
     """Build wa.me URL with pre-filled booking message.
 
-    ``studio`` must be ``"opletalova"`` or ``"soukenicka"``; any other value
-    falls back to Opletalova.  Owner decision 2026-12-08: 607 365 598 must
-    never appear in the output.
+    ``studio`` parameter is accepted for compat but ignored; always uses
+    Opletalova.  Owner decision 2026-12-12: single number only.
     """
     number = _number_for_studio(studio)
 

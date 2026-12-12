@@ -63,8 +63,7 @@
     var duration = escapeHtml(card.dataset.serviceDuration || '');
     var url = card.dataset.serviceUrl || '#';
     var image = card.dataset.serviceImage || '';
-    var urlOpletalova = card.dataset.reserveUrlOpletalova || card.dataset.reserveUrl || url;
-    var urlSoukenicka = card.dataset.reserveUrlSoukenicka || card.dataset.reserveUrl || url;
+    var reserveUrl = card.dataset.reserveUrl || url;
 
     var imageHtml = image
       ? '<img class="modal__image" src="' + image + '" alt="' + name + '">'
@@ -77,10 +76,8 @@
         '<div class="modal__meta-item"><span>Cena</span><strong>' + price + '</strong></div>' +
         '<div class="modal__meta-item"><span>Délka</span><strong>' + duration + '</strong></div>' +
       '</div>' +
-      '<p class="wa-chooser__title" style="margin:16px 0 4px;padding:0;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,233,224,.4);">Vyberte studio</p>' +
       '<div class="modal__actions" style="flex-direction:column;gap:8px;">' +
-        '<a href="' + urlOpletalova + '" class="btn btn--primary" style="display:flex;justify-content:space-between;">Opletalova</a>' +
-        '<a href="' + urlSoukenicka + '" class="btn btn--outline" style="display:flex;justify-content:space-between;">Soukenická</a>' +
+        '<a href="' + reserveUrl + '" class="btn btn--primary">Rezervovat</a>' +
         '<a href="' + url + '" class="btn btn--outline" style="font-size:12px;opacity:.6;">Detail masáže</a>' +
       '</div>';
   }
