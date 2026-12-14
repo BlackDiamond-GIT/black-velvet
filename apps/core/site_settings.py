@@ -19,17 +19,17 @@ class SiteSettings(models.Model):
     # for schema compatibility but are IGNORED at runtime — owner decision 2026-12-12
     # mandates exactly one hard-coded number (Opletalova). The DB row cannot
     # override what is shown publicly.
-    phone_primary = models.CharField(_('Основний телефон'), max_length=30, default='+420 776 599 705')
+    phone_primary = models.CharField(_('Основний телефон'), max_length=30, default='+420 797 669 633')
     phone_secondary = models.CharField(_('Додатковий телефон'), max_length=30, blank=True)
     whatsapp_number = models.CharField(
         _('WhatsApp (без + і пробілів)'),
         max_length=20,
-        default='420776599705',
-        help_text=_('e.g. 420776599705 — used in wa.me/ links (ignored at runtime)'),
+        default='420797669633',
+        help_text=_('e.g. 420797669633 — used in wa.me/ links (ignored at runtime)'),
     )
-    rotation_phone_1 = models.CharField(_('Ротаційний телефон 1'), max_length=30, default='+420 776 599 705')
-    rotation_phone_2 = models.CharField(_('Ротаційний телефон 2'), max_length=30, default='+420 776 599 705')
-    rotation_phone_3 = models.CharField(_('Ротаційний телефон 3'), max_length=30, default='+420 776 599 705')
+    rotation_phone_1 = models.CharField(_('Ротаційний телефон 1'), max_length=30, default='+420 797 669 633')
+    rotation_phone_2 = models.CharField(_('Ротаційний телефон 2'), max_length=30, default='+420 797 669 633')
+    rotation_phone_3 = models.CharField(_('Ротаційний телефон 3'), max_length=30, default='+420 797 669 633')
     phone_rotation_hours = models.PositiveSmallIntegerField(_('Інтервал ротації (год)'), default=2)
     email = models.EmailField(_('Email'), default='info@black-velvet.cz')
     address = models.CharField(
@@ -37,7 +37,7 @@ class SiteSettings(models.Model):
         max_length=200,
         default='Lužická 1416/29, 120 00 Vinohrady',
     )
-    location_phone_1 = models.CharField(_('Телефон (студія 1)'), max_length=30, default='+420 776 599 705')
+    location_phone_1 = models.CharField(_('Телефон (студія 1)'), max_length=30, default='+420 797 669 633')
     map_url = models.URLField(_('Посилання на карту (студія 1)'), max_length=500, blank=True)
     maps_embed_url = models.TextField(_('Google Maps embed URL (студія 1)'), blank=True)
     address_2 = models.CharField(_('Адреса (студія 2)'), max_length=200, blank=True)
@@ -50,7 +50,7 @@ class SiteSettings(models.Model):
     instagram_url = models.URLField(_('Instagram'), blank=True)
     facebook_url = models.URLField(_('Facebook'), blank=True)
     # whatsapp_url field retained for schema compatibility; value is overridden at runtime.
-    whatsapp_url = models.URLField(_('WhatsApp URL'), blank=True, default='https://wa.me/420776599705')
+    whatsapp_url = models.URLField(_('WhatsApp URL'), blank=True, default='https://wa.me/420797669633')
     telegram_url = models.URLField(_('Telegram'), blank=True)
     default_meta_title = models.CharField(_('Meta title за замовчуванням'), max_length=200, blank=True)
     default_meta_description = models.CharField(_('Meta description за замовчуванням'), max_length=300, blank=True)
