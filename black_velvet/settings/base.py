@@ -31,28 +31,30 @@ SITE_LNG = 14.4461347
 SITE_INSTAGRAM = config('SITE_INSTAGRAM', default='')
 SITE_FACEBOOK = config('SITE_FACEBOOK', default='')
 
-# ── Phone numbers (owner decision 2026-12-12) ─────────────────────────────────
+# ── Phone numbers (owner decision 2026-12-12, number changed 2026-12-14) ─────
 # Exactly ONE number allowed on the website — Opletalova only.
-# The second studio number was retired on 2026-12-12.
+# The second studio number was retired on 2026-12-12. On 2026-12-14 the
+# Opletalova number changed to +420 776 599 705 (phone and WhatsApp); the old
+# Opletalova number was misused and must not appear anywhere on the site.
 # 607 365 598 is reserved for Facebook/Instagram ads and must NOT appear here.
 # No rotation, no DB/env/hub override, no chooser.
 #
 # STUDIOS is the single source of truth. All other constants are derived from it.
 # (street label, nine national digits)
-STUDIOS = (("Opletalova", "797669633"),)
+STUDIOS = (("Opletalova", "776599705"),)
 ALLOWED_NATIONALS = frozenset(n for _label, n in STUDIOS)
-FIRST_NATIONAL = STUDIOS[0][1]   # 797669633
+FIRST_NATIONAL = STUDIOS[0][1]   # 776599705
 
-def phone_display(n): return f"+420 {n[:3]} {n[3:6]} {n[6:]}"  # +420 797 669 633
+def phone_display(n): return f"+420 {n[:3]} {n[3:6]} {n[6:]}"  # +420 776 599 705
 def phone_tel(n):     return f"tel:+420{n}"
 def phone_wa(n):      return f"420{n}"
 def phone_wa_url(n):  return f"https://wa.me/420{n}"
 
 # Named constants derived from STUDIOS — these names are used throughout the codebase
 _OPL = STUDIOS[0][1]
-PHONE_OPLETALOVA        = phone_display(_OPL)   # '+420 797 669 633'
-PHONE_OPLETALOVA_DIGITS = phone_wa(_OPL)        # '420797669633'
-PHONE_OPLETALOVA_WA     = phone_wa_url(_OPL)    # 'https://wa.me/420797669633'
+PHONE_OPLETALOVA        = phone_display(_OPL)   # '+420 776 599 705'
+PHONE_OPLETALOVA_DIGITS = phone_wa(_OPL)        # '420776599705'
+PHONE_OPLETALOVA_WA     = phone_wa_url(_OPL)    # 'https://wa.me/420776599705'
 # ALLOWED_PHONES kept for backward compat (tests reference it)
 ALLOWED_PHONES          = {PHONE_OPLETALOVA}
 
